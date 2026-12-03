@@ -1,6 +1,13 @@
 // swift-tools-version: 5.10
 import PackageDescription
 
+// a library that exports nothing can not be a dll, so windows links it into whatever uses it
+#if os(Windows)
+  let libraryType: Product.Library.LibraryType? = nil
+#else
+  let libraryType: Product.Library.LibraryType? = .dynamic
+#endif
+
 let package = Package(
   name: "MetaOpenTimelineIO",
   platforms: [
@@ -13,18 +20,18 @@ let package = Package(
   products: [
     .library(
       name: "any",
-      type: .dynamic,
+      type: libraryType,
       targets: ["any"]
     ),
     .library(
       name: "OpenTimelineIO",
-      type: .dynamic,
+      type: libraryType,
       targets: ["any", "nonstd", "rapidjson", "OpenTime", "OpenTimelineIO"]
     ),
   ],
   dependencies: [
-    .package(url: "https://github.com/wabiverse/MetaImath.git", from: "1.0.0"),
-    .package(url: "https://github.com/wabiverse/MetaMicrosoftSTL.git", from: "1.0.0"),
+    .package(url: "https://github.com/wabiverse/MetaImath.git", from: "1.0.1"),
+    .package(url: "https://github.com/wabiverse/MetaMicrosoftSTL.git", from: "1.0.1"),
   ],
   targets: [
     .target(
